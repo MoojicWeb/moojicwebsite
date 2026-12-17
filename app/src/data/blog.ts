@@ -169,9 +169,7 @@ function fromSanity(post: SanityBlogPost): BlogPost {
 
 export async function loadBlogPosts(): Promise<BlogPost[]> {
   try {
-    const cmsPosts = (await fetchSanityPosts()).map(fromSanity);
-    const cmsSlugs = new Set(cmsPosts.map((post) => post.slug));
-    return [...cmsPosts, ...blogPosts.filter((post) => !cmsSlugs.has(post.slug))];
+    return (await fetchSanityPosts()).map(fromSanity);
   } catch {
     return blogPosts;
   }
@@ -180,9 +178,8 @@ export async function loadBlogPosts(): Promise<BlogPost[]> {
 export async function loadBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
   try {
     const cmsPost = await fetchSanityPost(slug);
-    if (cmsPost) return fromSanity(cmsPost);
+    return cmsPost && fromSanity(cmsPost);
   } catch {
-    // Keep existing bundled articles available if Sanity is temporarily unavailable.
+    return getBlogPostBySlug(slug);
   }
-  return getBlogPostBySlug(slug);
 }

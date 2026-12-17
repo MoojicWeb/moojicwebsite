@@ -52,31 +52,35 @@ export default function BlogPage() {
   const featured = posts.find((post) => post.featured) || posts[0];
   const regularPosts = posts.filter((post) => post.slug !== featured?.slug);
 
-  if (!featured) return <div className="min-h-screen bg-[#0a0a1a]" />;
-
-  return (
-    <div className="bg-[#0a0a1a] min-h-screen">
+  const seo = (
       <SEO
         title="Blog — Insights on In-Store Audio, Signage & Retail | Moojic"
         description="Articles on in-store audio, digital signage, AV hardware, and creating unforgettable retail experiences. From the team at Moojic."
         path="/blog"
         image={featured?.image}
       />
+  );
+
+  if (!featured) return <div className="min-h-screen bg-[#0a0a1a]">{seo}</div>;
+
+  return (
+    <div className="bg-[#0a0a1a] min-h-screen">
+      {seo}
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@type': 'Blog',
           name: 'Moojic Blog',
-          url: 'https://moojic.com/blog',
-          publisher: { '@type': 'Organization', name: 'Moojic', url: 'https://moojic.com' },
+          url: 'https://www.moojic.com/blog',
+          publisher: { '@type': 'Organization', '@id': 'https://www.moojic.com/#organization', name: 'Moojic', url: 'https://www.moojic.com/' },
           blogPost: posts.map((p) => ({
             '@type': 'BlogPosting',
             headline: p.title,
             datePublished: p.date,
-            url: `https://moojic.com/blog/${p.slug}`,
-            image: p.image.startsWith('http') ? p.image : `https://moojic.com${p.image}`,
+            url: p.canonicalUrl || `https://www.moojic.com/blog/${p.slug}`,
+            image: p.image.startsWith('http') ? p.image : `https://www.moojic.com${p.image}`,
             description: p.excerpt,
-            author: { '@type': 'Organization', name: 'Moojic' },
+            author: { '@type': 'Organization', '@id': 'https://www.moojic.com/#organization', name: 'Moojic' },
           })),
         }}
       />

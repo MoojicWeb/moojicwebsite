@@ -29,8 +29,8 @@ export default function BlogPostPage() {
   if (!post) return <div className="min-h-screen bg-[#0a0a1a]" />;
 
   const paragraphs = post.content?.split('\n\n') || [];
-  const postUrl = `https://moojic.com/blog/${post.slug}`;
-  const imageUrl = post.image.startsWith('http') ? post.image : `https://moojic.com${post.image}`;
+  const postUrl = post.canonicalUrl || `https://www.moojic.com/blog/${post.slug}`;
+  const imageUrl = post.image.startsWith('http') ? post.image : `https://www.moojic.com${post.image}`;
 
   return (
     <div className="bg-[#0a0a1a] min-h-screen">
@@ -50,11 +50,12 @@ export default function BlogPostPage() {
           description: post.excerpt,
           image: imageUrl,
           datePublished: post.date,
-          author: { '@type': 'Organization', name: 'Moojic', url: 'https://moojic.com' },
+          author: { '@type': 'Organization', '@id': 'https://www.moojic.com/#organization', name: 'Moojic', url: 'https://www.moojic.com/' },
           publisher: {
             '@type': 'Organization',
+            '@id': 'https://www.moojic.com/#organization',
             name: 'Moojic',
-            logo: { '@type': 'ImageObject', url: 'https://moojic.com/logo.png' },
+            logo: { '@type': 'ImageObject', url: 'https://www.moojic.com/logo.png' },
           },
           mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
           url: postUrl,

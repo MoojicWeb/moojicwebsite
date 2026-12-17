@@ -1874,10 +1874,11 @@ export default function HomePage() {
           {
             '@context': 'https://schema.org',
             '@type': 'Organization',
+            '@id': 'https://www.moojic.com/#organization',
             name: 'Moojic',
             legalName: 'Adonta Mobility Solutions Pvt Ltd',
-            url: 'https://moojic.com',
-            logo: 'https://moojic.com/logo.png',
+            url: 'https://www.moojic.com/',
+            logo: 'https://www.moojic.com/logo.png',
             description: 'AI-powered in-store media partner. Curated audio, digital signage, and AV hardware for retail brands.',
             foundingDate: '2013',
             sameAs: [
@@ -1898,10 +1899,10 @@ export default function HomePage() {
           {
             '@context': 'https://schema.org',
             '@type': 'LocalBusiness',
-            '@id': 'https://moojic.com/#localbusiness',
+            '@id': 'https://www.moojic.com/#localbusiness',
             name: 'Moojic — Adonta Mobility Solutions Pvt Ltd',
-            image: 'https://moojic.com/assets/about_office.jpg',
-            url: 'https://moojic.com',
+            image: 'https://www.moojic.com/assets/about_office.jpg',
+            url: 'https://www.moojic.com/',
             telephone: '+91-8452999066',
             email: 'info@moojic.com',
             priceRange: '$$',
@@ -1931,12 +1932,7 @@ export default function HomePage() {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
             name: 'Moojic',
-            url: 'https://moojic.com',
-            potentialAction: {
-              '@type': 'SearchAction',
-              target: 'https://moojic.com/search?q={search_term_string}',
-              'query-input': 'required name=search_term_string',
-            },
+            url: 'https://www.moojic.com/',
           },
         ]}
       />
