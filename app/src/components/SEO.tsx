@@ -4,7 +4,7 @@ import { fetchPageSeo } from '@/data/sanity';
 // Per-route SEO metadata. React 19 hoists <title>, <meta>, and <link>
 // from any component up to <head> automatically — no helmet/provider needed.
 
-const SITE_URL = 'https://moojic.com';
+const SITE_URL = 'https://www.moojic.com';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/ai_curation_visual.jpg`;
 
 interface SEOProps {

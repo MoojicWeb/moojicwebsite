@@ -183,7 +183,7 @@ const sitemapEntries = [...new Set(routes)].map((route) => {
   const lastmod = isBlogPost ? (cmsDateBySlug.get(slug) || today) : today;
   const priority = route === '/' ? '1.0' : route === '/blog' ? '0.8' : isBlogPost ? '0.6' : '0.7';
   const changefreq = route === '/' || route === '/blog' ? 'weekly' : isBlogPost ? 'monthly' : 'monthly';
-  return `  <url>\n    <loc>https://moojic.com${route}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  return `  <url>\n    <loc>https://www.moojic.com${route}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }).join('\n');
 await writeFile(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`, 'utf8');
 console.log(`[prerender] complete — ${ok} ok, ${failed} failed`);
