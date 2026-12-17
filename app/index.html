@@ -8,23 +8,14 @@
         const containerId = 'GTM-PTDJCW22';
         const analyticsDisableKey = 'ga-disable-G-P5MR2CVDPM';
         const dataLayer = w.dataLayer = w.dataLayer || [];
-        const denied = {
-          analytics_storage: 'denied',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-        };
         let allowed = false;
         let started = false;
+        let revision = 0;
+        let appliedRevision = -1;
         let currentPath;
         let reported = false;
         let previousPage = '';
 
-        function consent() {
-          dataLayer.push(arguments);
-        }
-
-        consent('consent', 'default', denied);
         w[analyticsDisableKey] = true;
 
         function loadContainer() {
@@ -38,7 +29,7 @@
 
         function reportPage() {
           const activePath = w.location.pathname.replace(/\/$/, '') || '/';
-          if (!allowed || reported || currentPath !== activePath) return;
+          if (!allowed || currentPath !== activePath) return;
 
           const pageLocation = w.location.origin + currentPath;
           const page = { page_location: pageLocation, page_path: currentPath, page_referrer: previousPage };
@@ -47,6 +38,7 @@
             dataLayer.push(page);
             loadContainer();
           }
+          if (appliedRevision !== revision || reported) return;
           reported = true;
           previousPage = pageLocation;
           dataLayer.push({ ...page, event: 'moojic_page_view' });
@@ -57,9 +49,19 @@
             const next = granted === true;
             if (allowed === next) return;
             allowed = next;
-            w[analyticsDisableKey] = !allowed;
-            consent('consent', 'update', { ...denied, analytics_storage: allowed ? 'granted' : 'denied' });
+            revision += 1;
+            w[analyticsDisableKey] = true;
             if (!allowed) previousPage = '';
+            if (started) dataLayer.push({ event: 'moojic_consent_change' });
+            reportPage();
+          },
+          getConsent() {
+            return { analytics: allowed, revision };
+          },
+          confirmConsent(applied) {
+            if (applied !== revision || !allowed) return;
+            appliedRevision = applied;
+            w[analyticsDisableKey] = false;
             reportPage();
           },
           page(path) {

@@ -4,21 +4,50 @@ Use the existing website GA4 stream `G-P5MR2CVDPM` and the new website GTM conta
 
 ## Consent before release
 
-Connect the approved consent-management platform (CMP) outside GTM. It must call `window.moojicAnalytics.setConsent(true)` only when analytics is permitted for the visitor under Moojic’s approved consent policy. Call `setConsent(false)` on refusal or withdrawal and supply the visitor’s stored decision on subsequent loads. The CMP owns disclosure, storage, the ability to withdraw, and the applicable regional policy. Review country-specific obligations with Moojic’s privacy owner. There is no consent banner or CMP adapter in this change.
+The site’s consent panel is the source of the visitor’s decision. Its browser-local `moojic.cookie-consent` record contains `analytics`, an epoch-millisecond `timestamp`, and `policyVersion`. The current version is `1`, with a proposed 180-day maximum age for both acceptance and refusal. Missing, malformed, expired and version-mismatched records require a new decision. When storage is unavailable, the decision applies to the current visit. Increment the policy version when an approved change requires renewed consent.
 
-The application defaults analytics and advertising consent to denied. The GTM script and manual events are blocked until an affirmative analytics decision. No Google iframe is included for browsers without JavaScript because the site has no way to establish consent in that case. The application leaves all advertising consent categories denied, even when analytics is allowed. On withdrawal it blocks new manual events and sets the Google Analytics disable flag for this measurement ID. Configure consent checks in GTM as well because a previously granted container can still be present in the document.
+The head bootstrap blocks GTM until an affirmative analytics choice and a known page. The GTM consent template below must apply the native defaults and current state before acknowledging the decision. The application holds its first page view and leaves the GA4 disable flag on until the current decision is acknowledged. Withdrawal stops new app events immediately and sends a consent-change signal to the loaded container. For an authorized GTM workspace, use native consent APIs as the sole writer of Google consent state. Remove the older queued `gtag` consent wiring if a workspace copied it.
+
+Before production, the privacy owner should approve the notice and relevant privacy disclosures, confirm applicable regions and the preference retention period, and review existing GA cookies and their scope on withdrawal. The component does not remove historical cookies. Confirm that withdrawn consent results in zero subsequent analytics or advertising requests in the live container. Keep Vercel protection in place for preview testing and obtain founder approval before production.
 
 [Google basic consent mode](https://developers.google.com/tag-platform/security/guides/consent?consentmode=basic)
 
 ## GTM workspace configuration
 
-1. Select the **GTM-PTDJCW22** web container. Audit its workspace for duplicate Google tags, GA4 configuration, page-view tags, advertising destinations, and existing consent templates. Use one **Google tag** with Tag ID `G-P5MR2CVDPM`. Use the Initialization trigger with an **additional consent requirement for `analytics_storage`**. For the production workspace, restrict analytics tags to the approved website hostname. Use Tag Assistant on the approved preview hostname before release.
-2. In the Google tag configuration, set `send_page_view` to false. Use configuration parameters `page_location` and `page_referrer` from the data layer variables defined below so initialization does not use the unfiltered address. Confirm in Tag Assistant that the values resolve correctly. Keep advertising signals and personalization disabled and review connected destinations.
-3. Create Data Layer Variables for `page_location`, `page_path`, and `page_referrer`. Create a Custom Event trigger named `moojic_page_view` with the same hostname and consent restrictions. Use a **Google Analytics: GA4 Event** tag with the existing measurement ID and event name `page_view`. Map the three parameters from those variables. Leave the first referrer empty and confirm the request does not substitute the raw browser referrer. Do not add an All Pages, History Change, or other second trigger to this event tag.
+1. In **GTM-PTDJCW22**, create a consent template with an `initialize` checkbox and the code below. Grant permission to execute only the two named window functions and to write the four consent types shown. Use two tags from the template. Check `initialize` for the **Consent Initialization – All Pages** tag. Leave it unchecked for the **Custom Event** tag triggered by `moojic_consent_change`. Neither consent-management tag should require analytics consent. Remove conflicting consent writers and tags before enabling this configuration.
+2. Use one **Google tag** for `G-P5MR2CVDPM`, with **Additional Consent Checks → Require `analytics_storage`**, **Once per page**, and `send_page_view` set to false. Use it as the setup tag in the page-view tag’s **Tag Sequencing**, with no separate page-view or history trigger. Map `page_location` and `page_referrer` from the variables below. Verify the Google tag is initialized by the first eligible event, including after a withdrawal followed by re-grant.
+3. Create Version 2 Data Layer Variables for `page_location`, `page_path`, and `page_referrer`. Create a **Google Analytics: GA4 Event** tag for `G-P5MR2CVDPM` named `page_view`, with a Custom Event trigger for `moojic_page_view` and an additional `analytics_storage` requirement. Restrict the event trigger to the approved hostname, using only the protected preview hostname while testing. Map the three fields from their variables. Confirm an empty first referrer does not substitute the raw browser referrer. Use this event as the only manual page-view sender.
 4. Review the web stream’s Enhanced Measurement settings with its owner. Turn off **Page changes based on browser history events** before enabling the manual tag. Keep automatic form interaction tracking off. Review other automatic collectors, Google tag destinations, cross-domain linking, and URL redaction before releasing. Confirm there is no raw query string or form data in any Analytics hit. Review effects on other consumers before saving shared stream settings.
-5. In Tag Assistant, connect the approved protected preview in an authorized browser. With the CMP bridge in place, verify denied, granted, and withdrawn states. On initial home and nested service loads, link navigation, Back and Forward, and query/hash-only changes, verify the count and route fields. Verify each emitted `page_view` in GA4 DebugView using a test session. Use dummy form data only and confirm it never appears in GTM, GA4, or Analytics requests. Keep workspace publication and Vercel production promotion behind the founder’s approval.
+5. In Tag Assistant, connect an authorized browser to the protected preview using an unpublished GTM workspace draft. The first `moojic_page_view` must see the consent update before firing. Verify denial, grant and withdrawal. Check the home and nested routes, Back and Forward, reloads and query/hash-only changes. Use a test session in GA4 DebugView and confirm only sanitized page fields are sent. Keep workspace publication and Vercel production promotion behind the founder’s approval.
 
-[Google tag setup](https://support.google.com/tagmanager/answer/9442095) · [Manual GA4 page views](https://developers.google.com/analytics/devguides/collection/ga4/views)
+```javascript
+const callInWindow = require('callInWindow');
+const setDefaultConsentState = require('setDefaultConsentState');
+const updateConsentState = require('updateConsentState');
+const denied = {
+  analytics_storage: 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied'
+};
+
+if (data.initialize) setDefaultConsentState(denied);
+const current = callInWindow('moojicAnalytics.getConsent');
+if (current && current.analytics === true) {
+  updateConsentState({
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+  callInWindow('moojicAnalytics.confirmConsent', current.revision);
+} else {
+  updateConsentState(denied);
+}
+data.gtmOnSuccess();
+```
+
+[Google’s native consent APIs](https://developers.google.com/tag-platform/tag-manager/templates/consent-apis) · [Manual GA4 page views](https://developers.google.com/analytics/devguides/collection/ga4/views)
 
 ## Event measurement plan
 
