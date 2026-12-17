@@ -84,6 +84,7 @@ export default function Footer() {
 
         <div className="border-t border-white/5 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-white text-xs">Copyright © 2025 Moojic. All rights reserved.</p>
+          <a href="/privacy-policy" className="text-white text-xs hover:text-[#e91e63] transition-colors">Privacy Policy</a>
           <p className="text-white text-xs">Powered by Adonta Mobility Solutions</p>
         </div>
       </div>

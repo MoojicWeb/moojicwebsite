@@ -139,6 +139,7 @@ export default function CookieConsent() {
         <section className="cookie-consent-banner" aria-labelledby="cookie-consent-title">
           <h2 id="cookie-consent-title">Cookie preferences</h2>
           <p>Essential cookies keep the site working. Optional analytics help us understand how people use Moojic.</p>
+          <a className="cookie-consent-customize text-sm underline" href="/privacy-policy">Privacy Policy</a>
           <div className="cookie-consent-actions">
             <button type="button" onClick={() => save(true)}>Accept All</button>
             <button type="button" onClick={() => save(false)}>Reject All</button>
@@ -172,6 +173,9 @@ export default function CookieConsent() {
           <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
           <button type="button" onClick={() => save(analytics)}>Save Preferences</button>
         </div>
+        <a className="cookie-consent-customize mt-3 inline-block text-sm underline" href="/privacy-policy">
+          Privacy Policy
+        </a>
       </dialog>
     </>
   );

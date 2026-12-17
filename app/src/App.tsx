@@ -17,6 +17,7 @@ const BlogPostPage = lazy(() => import('@/pages/BlogPostPage'));
 const IndustriesPage = lazy(() => import('@/pages/IndustriesPage'));
 const GamesPage = lazy(() => import('@/pages/GamesPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
+const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -62,6 +63,7 @@ export default function App() {
             <Route path="/industries" element={<IndustriesPage />} />
             <Route path="/games" element={<GamesPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           </Routes>
         </Suspense>
       </main>

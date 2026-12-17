@@ -45,6 +45,7 @@ const routes = [
   '/games',
   '/blog',
   '/contact',
+  '/privacy-policy',
 ];
 const bundledBlogRoutes = [
   '/blog/the-science-behind-music-and-retail',
