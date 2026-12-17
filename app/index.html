@@ -3,6 +3,77 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (function (w, d) {
+        const containerId = 'GTM-PTDJCW22';
+        const analyticsDisableKey = 'ga-disable-G-P5MR2CVDPM';
+        const dataLayer = w.dataLayer = w.dataLayer || [];
+        const denied = {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+        };
+        let allowed = false;
+        let started = false;
+        let currentPath;
+        let reported = false;
+        let previousPage = '';
+
+        function consent() {
+          dataLayer.push(arguments);
+        }
+
+        consent('consent', 'default', denied);
+        w[analyticsDisableKey] = true;
+
+        function loadContainer() {
+          dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+          const first = d.getElementsByTagName('script')[0];
+          const script = d.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtm.js?id=' + containerId;
+          first.parentNode.insertBefore(script, first);
+        }
+
+        function reportPage() {
+          const activePath = w.location.pathname.replace(/\/$/, '') || '/';
+          if (!allowed || reported || currentPath !== activePath) return;
+
+          const pageLocation = w.location.origin + currentPath;
+          const page = { page_location: pageLocation, page_path: currentPath, page_referrer: previousPage };
+          if (!started) {
+            started = true;
+            dataLayer.push(page);
+            loadContainer();
+          }
+          reported = true;
+          previousPage = pageLocation;
+          dataLayer.push({ ...page, event: 'moojic_page_view' });
+        }
+
+        w.moojicAnalytics = {
+          setConsent(granted) {
+            const next = granted === true;
+            if (allowed === next) return;
+            allowed = next;
+            w[analyticsDisableKey] = !allowed;
+            consent('consent', 'update', { ...denied, analytics_storage: allowed ? 'granted' : 'denied' });
+            if (!allowed) previousPage = '';
+            reportPage();
+          },
+          page(path) {
+            if (!/^\/(?!\/)[^?#]*$/.test(path)) return;
+            const normalized = new URL(path, w.location.origin).pathname.replace(/\/$/, '') || '/';
+            if (normalized !== currentPath) {
+              currentPath = normalized;
+              reported = false;
+            }
+            reportPage();
+          },
+        };
+      })(window, document);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a1a" />
 
