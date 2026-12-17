@@ -19,7 +19,7 @@ export default function ContactPage() {
           '@context': 'https://schema.org',
           '@type': 'ContactPage',
           name: 'Contact Moojic',
-          url: 'https://moojic.com/contact',
+          url: 'https://www.moojic.com/contact',
           mainEntity: {
             '@type': 'Organization',
             name: 'Moojic',

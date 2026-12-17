@@ -44,11 +44,13 @@ const routes = [
   '/industries',
   '/games',
   '/blog',
+  '/contact',
+];
+const bundledBlogRoutes = [
   '/blog/the-science-behind-music-and-retail',
   '/blog/from-boring-to-astounding',
   '/blog/how-in-store-radio-adds-value',
   '/blog/the-magic-of-digital-signage',
-  '/contact',
 ];
 
 // Include all currently published CMS posts in the prerender and sitemap output.
@@ -57,19 +59,23 @@ const sanityProjectId = process.env.VITE_SANITY_PROJECT_ID || 'oudkj47x';
 const sanityDataset = process.env.VITE_SANITY_DATASET || 'production';
 let cmsPosts = [];
 try {
-  const query = encodeURIComponent('*[_type == "blogPost" && defined(slug.current) && !(_id in path("drafts.**"))]{"slug": slug.current, publishedAt}');
-  const endpoint = `https://${sanityProjectId}.api.sanity.io/v2025-01-01/data/query/${sanityDataset}?query=${query}`;
-  const response = await fetch(endpoint);
+  const query = encodeURIComponent('*[_type == "blogPost" && defined(slug.current)]{"slug": slug.current, publishedAt, _updatedAt}');
+  const endpoint = `https://${sanityProjectId}.api.sanity.io/v2025-01-01/data/query/${sanityDataset}?perspective=published&query=${query}`;
+  const response = await fetch(endpoint, { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`Sanity returned ${response.status}`);
   const payload = await response.json();
-  cmsPosts = Array.isArray(payload.result) ? payload.result : [];
+  if (!Array.isArray(payload.result)) throw new Error('Sanity returned an invalid post list');
+  cmsPosts = payload.result;
   for (const post of cmsPosts) {
     if (post.slug) routes.push(`/blog/${post.slug}`);
   }
   console.log(`[prerender] found ${cmsPosts.length} published Sanity posts`);
 } catch (error) {
+  if (process.env.VERCEL) throw error;
+  routes.push(...bundledBlogRoutes);
   console.warn(`[prerender] could not read Sanity posts; using bundled routes (${error.message})`);
 }
+const uniqueRoutes = [...new Set(routes)];
 
 const mime = {
   '.html': 'text/html',
@@ -125,7 +131,7 @@ const browser = await getBrowser();
 let ok = 0;
 let failed = 0;
 
-for (const route of routes) {
+for (const route of uniqueRoutes) {
   const url = `http://127.0.0.1:${PORT}${route}`;
   process.stdout.write(`[prerender] ${route.padEnd(50)} `);
   const page = await browser.newPage();
@@ -154,6 +160,7 @@ for (const route of routes) {
     // Small settle for GSAP, intersection observers, etc.
     await new Promise((r) => setTimeout(r, 1500));
 
+    await page.evaluate(() => { document.documentElement.dataset.prerenderedSeo = 'true'; });
     const html = await page.content();
     const outputPath = route === '/'
       ? join(DIST, 'index.html')
@@ -175,15 +182,20 @@ await browser.close();
 server.close();
 
 // Keep the generated sitemap in sync with all post routes included in this build.
-const today = new Date().toISOString().slice(0, 10);
-const cmsDateBySlug = new Map(cmsPosts.map((post) => [post.slug, post.publishedAt || today]));
-const sitemapEntries = [...new Set(routes)].map((route) => {
+const cmsDateBySlug = new Map(cmsPosts.map((post) => {
+  const dates = [post._updatedAt, post.publishedAt]
+    .filter((date) => typeof date === 'string' && Number.isFinite(Date.parse(date)))
+    .map((date) => new Date(date).toISOString().slice(0, 10));
+  return [post.slug, dates.sort().at(-1)];
+}));
+const sitemapEntries = uniqueRoutes.map((route) => {
   const isBlogPost = route.startsWith('/blog/') && route !== '/blog';
   const slug = isBlogPost ? route.slice('/blog/'.length) : '';
-  const lastmod = isBlogPost ? (cmsDateBySlug.get(slug) || today) : today;
+  const lastmod = cmsDateBySlug.get(slug);
+  const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
   const priority = route === '/' ? '1.0' : route === '/blog' ? '0.8' : isBlogPost ? '0.6' : '0.7';
   const changefreq = route === '/' || route === '/blog' ? 'weekly' : isBlogPost ? 'monthly' : 'monthly';
-  return `  <url>\n    <loc>https://moojic.com${route}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  return `  <url>\n    <loc>https://www.moojic.com${route}</loc>${lastmodTag}\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }).join('\n');
 await writeFile(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`, 'utf8');
 console.log(`[prerender] complete — ${ok} ok, ${failed} failed`);

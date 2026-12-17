@@ -35,4 +35,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://moojic.com/sitemap.xml
+Sitemap: https://www.moojic.com/sitemap.xml

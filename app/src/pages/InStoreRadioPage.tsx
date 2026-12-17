@@ -857,8 +857,8 @@ export default function InStoreRadioPage() {
   return (
     <div className="bg-[#0a0a1a] min-h-screen">
       <SEO
-        title="In-Store Radio — AI-Curated Music for Retail | Moojic"
-        description="The music your brand would choose, if it could. AI-powered playlists shaped by your brand identity, audience, and store mood. Trusted across 20,000+ locations."
+        title="In-Store Radio Trusted by 350+ Retail Brands | Moojic"
+        description="15+ years powering in-store radio for retail brands. Curated playlists, branded announcements, and central control across 20,000+ stores."
         path="/service/in-store-radio"
         image="/assets/service_radio.jpg"
       />
@@ -868,12 +868,11 @@ export default function InStoreRadioPage() {
           '@type': 'Service',
           serviceType: 'In-Store Radio',
           name: 'Moojic In-Store Radio',
-          provider: { '@type': 'Organization', name: 'Moojic', url: 'https://moojic.com' },
+          provider: { '@type': 'Organization', '@id': 'https://www.moojic.com/#organization', name: 'Moojic', url: 'https://www.moojic.com/' },
           areaServed: { '@type': 'Country', name: 'India' },
           description: 'AI-curated in-store radio service. Brand-aligned playlists, mood sensing, sonic identity, voice overs, jukebox, and licensing for retail locations.',
-          url: 'https://moojic.com/service/in-store-radio',
-          image: 'https://moojic.com/assets/service_radio.jpg',
-          offers: { '@type': 'Offer', availability: 'https://schema.org/InStock' },
+          url: 'https://www.moojic.com/service/in-store-radio',
+          image: 'https://www.moojic.com/assets/service_radio.jpg',
         }}
       />
       <Hero />

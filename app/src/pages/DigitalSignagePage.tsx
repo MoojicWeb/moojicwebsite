@@ -506,12 +506,11 @@ export default function DigitalSignagePage() {
           '@type': 'Service',
           serviceType: 'Digital Signage',
           name: 'Moojic Digital Signage',
-          provider: { '@type': 'Organization', name: 'Moojic', url: 'https://moojic.com' },
+          provider: { '@type': 'Organization', '@id': 'https://www.moojic.com/#organization', name: 'Moojic', url: 'https://www.moojic.com/' },
           areaServed: { '@type': 'Country', name: 'India' },
           description: 'Centrally controlled digital signage for retail. Visual identity, brand content, smart scheduling, real-time updates, centralized control, and proof of play.',
-          url: 'https://moojic.com/service/digital-signage',
-          image: 'https://moojic.com/assets/service_signage.jpg',
-          offers: { '@type': 'Offer', availability: 'https://schema.org/InStock' },
+          url: 'https://www.moojic.com/service/digital-signage',
+          image: 'https://www.moojic.com/assets/service_signage.jpg',
         }}
       />
       <Hero />
