@@ -857,8 +857,8 @@ export default function InStoreRadioPage() {
   return (
     <div className="bg-[#0a0a1a] min-h-screen">
       <SEO
-        title="In-Store Radio — AI-Curated Music for Retail | Moojic"
-        description="The music your brand would choose, if it could. AI-powered playlists shaped by your brand identity, audience, and store mood. Trusted across 20,000+ locations."
+        title="In-Store Radio Trusted by 350+ Retail Brands | Moojic"
+        description="15+ years powering in-store radio for retail brands. Curated playlists, branded announcements, and central control across 20,000+ stores."
         path="/service/in-store-radio"
         image="/assets/service_radio.jpg"
       />
