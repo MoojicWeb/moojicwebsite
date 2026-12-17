@@ -1,0 +1,120 @@
+.cookie-consent-banner,
+.cookie-consent-dialog,
+.cookie-consent-reopen {
+  position: fixed;
+  z-index: 55;
+  inset: auto auto max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: #151325;
+  color: #f7f4ff;
+  border: 1px solid #514162;
+  box-shadow: 0 10px 32px #08061470;
+  font-family: Inter, sans-serif;
+  color-scheme: dark;
+}
+
+.cookie-consent-banner,
+.cookie-consent-dialog {
+  width: min(23rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  border-top-color: #ba77ac;
+}
+
+.cookie-consent-dialog::backdrop {
+  background: #0a071c82;
+}
+
+.cookie-consent-banner h2,
+.cookie-consent-dialog h2 {
+  font: 600 1rem/1.4 Poppins, sans-serif;
+}
+
+.cookie-consent-banner p,
+.cookie-consent-dialog p {
+  margin: 0.4rem 0 0;
+  color: #d0c8df;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.cookie-consent-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.cookie-consent-actions button {
+  min-height: 44px;
+  padding: 0.4rem;
+  border: 1px solid #755482;
+  border-radius: 0.5rem;
+  background: #241b35;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cookie-consent-actions .cookie-consent-customize {
+  grid-column: 1 / -1;
+  background: transparent;
+  color: #f4c2ee;
+}
+
+.cookie-consent-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  margin-top: 0.45rem;
+  border-bottom: 1px solid #514162;
+  font-size: 0.875rem;
+}
+
+.cookie-consent-category span {
+  color: #e7b4e5;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.cookie-consent-category input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #ce80c5;
+}
+
+.cookie-consent-reopen {
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.625rem;
+  font-size: 0.75rem;
+}
+
+.cookie-consent-actions button:hover,
+.cookie-consent-reopen:hover {
+  background: #37264b;
+}
+
+.cookie-consent-actions button:focus-visible,
+.cookie-consent-reopen:focus-visible,
+.cookie-consent-category input:focus-visible {
+  outline: 2px solid #f4b3ec;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .cookie-consent-banner,
+  .cookie-consent-dialog,
+  .cookie-consent-reopen {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  .cookie-consent-reopen {
+    width: max-content;
+  }
+}

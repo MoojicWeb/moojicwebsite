@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { fetchPageSeo } from '@/data/sanity';
 
+declare global {
+  interface Window {
+    moojicAnalytics?: {
+      setConsent(granted: boolean): void;
+      page(path: string): void;
+    };
+  }
+}
+
 // Per-route SEO metadata. React 19 hoists <title>, <meta>, and <link>
 // from any component up to <head> automatically — no helmet/provider needed.
 
@@ -27,6 +36,11 @@ export default function SEO({
   canonicalUrl,
 }: SEOProps) {
   const [cmsSeo, setCmsSeo] = useState<{ title?: string; description?: string; image?: string; canonicalUrl?: string }>();
+
+  useEffect(() => {
+    window.moojicAnalytics?.page(path);
+  }, [path]);
+
   useEffect(() => {
     let active = true;
     setCmsSeo(undefined);

@@ -3,6 +3,7 @@ import { useEffect, lazy, Suspense } from 'react';
 import { Toaster } from 'sonner';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import CookieConsent from '@/components/CookieConsent';
 import HomePage from '@/pages/HomePage';
 
 // Home is loaded eagerly (highest-traffic + prerender entry); others lazy-load
@@ -66,6 +67,7 @@ export default function App() {
       </main>
       <Footer />
       <Toaster theme="dark" position="top-right" richColors />
+      <CookieConsent />
     </>
   );
 }
