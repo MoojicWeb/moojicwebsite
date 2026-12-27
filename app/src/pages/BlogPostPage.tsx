@@ -63,7 +63,7 @@ export default function BlogPostPage() {
         }}
       />
       {/* Hero */}
-      <section className="bg-[#0a0a1a] pt-8 sm:pt-10">
+      <section className="mt-[72px] bg-[#0a0a1a] pt-8 sm:pt-10">
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
           <Link to="/blog#all-articles" className="inline-flex items-center gap-2 text-white/50 hover:text-[#e91e63] text-sm mb-6 transition-colors group">
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
