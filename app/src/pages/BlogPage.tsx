@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { blogPosts, formatBlogDate, loadBlogPosts, type BlogPost } from '@/data/blog';
+import { isWordPressBlogConfigured } from '@/data/wordpress';
 import { Calendar, ArrowRight, User } from 'lucide-react';
 import SEO, { JsonLd } from '@/components/SEO';
 
@@ -11,11 +12,18 @@ gsap.registerPlugin(ScrollTrigger);
 export default function BlogPage() {
   const featuredRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const [posts, setPosts] = useState<BlogPost[]>(blogPosts);
+  const [posts, setPosts] = useState<BlogPost[]>(() => isWordPressBlogConfigured() ? [] : blogPosts);
+  const [ready, setReady] = useState(false);
+  const hasPosts = posts.length > 0;
 
   useEffect(() => {
     let active = true;
-    loadBlogPosts().then((items) => { if (active) setPosts(items); });
+    loadBlogPosts().then((items) => {
+      if (active) {
+        setPosts(items);
+        setReady(true);
+      }
+    }).catch(() => { if (active) setPosts([]); });
     return () => { active = false; };
   }, []);
 
@@ -35,7 +43,7 @@ export default function BlogPage() {
       gsap.from(el.querySelector('.feat-content'), { x: 40, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
     }, el);
     return () => ctx.revert();
-  }, []);
+  }, [hasPosts]);
 
   useEffect(() => {
     const el = gridRef.current;
@@ -47,7 +55,7 @@ export default function BlogPage() {
       }
     }, el);
     return () => ctx.revert();
-  }, []);
+  }, [hasPosts]);
 
   const featured = posts.find((post) => post.featured) || posts[0];
   const regularPosts = posts.filter((post) => post.slug !== featured?.slug);
@@ -61,10 +69,10 @@ export default function BlogPage() {
       />
   );
 
-  if (!featured) return <div className="min-h-screen bg-[#0a0a1a]">{seo}</div>;
+  if (!featured) return <div data-blog-ready={ready} className="min-h-screen bg-[#0a0a1a]">{seo}</div>;
 
   return (
-    <div className="bg-[#0a0a1a] min-h-screen">
+    <div data-blog-ready={ready} className="bg-[#0a0a1a] min-h-screen">
       {seo}
       <JsonLd
         data={{

@@ -2,23 +2,24 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, User } from 'lucide-react';
 import { formatBlogDate, getBlogPostBySlug, loadBlogPostBySlug, type BlogPost } from '@/data/blog';
+import { isWordPressBlogConfigured } from '@/data/wordpress';
 import SEO, { JsonLd } from '@/components/SEO';
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [post, setPost] = useState<BlogPost | undefined>(() => slug ? getBlogPostBySlug(slug) : undefined);
+  const [post, setPost] = useState<BlogPost | undefined>(() => slug && !isWordPressBlogConfigured() ? getBlogPostBySlug(slug) : undefined);
   const [loadedSlug, setLoadedSlug] = useState<string>();
 
   useEffect(() => {
     let active = true;
-    setPost(slug ? getBlogPostBySlug(slug) : undefined);
+    setPost(slug && !isWordPressBlogConfigured() ? getBlogPostBySlug(slug) : undefined);
     setLoadedSlug(undefined);
     if (slug) loadBlogPostBySlug(slug).then((item) => {
       if (active) {
         setPost(item);
         setLoadedSlug(slug);
       }
-    });
+    }).catch(() => { if (active) setLoadedSlug(slug); });
     return () => { active = false; };
   }, [slug]);
 
@@ -69,10 +70,6 @@ export default function BlogPostPage() {
             Back to Blog
           </Link>
 
-          <div className="aspect-[16/10] overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.08] bg-white/[0.03]">
-            <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
-          </div>
-
           <div className="max-w-[800px] mx-auto py-10 sm:py-12">
             <div className="flex items-center gap-3 text-white/40 text-xs mb-5">
             <span className="flex items-center gap-1.5">
@@ -90,6 +87,10 @@ export default function BlogPostPage() {
               {post.title}
             </h1>
           </div>
+
+          <div className="aspect-[16/10] overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.08] bg-white/[0.03]">
+            <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
+          </div>
         </div>
       </section>
 
@@ -105,7 +106,12 @@ export default function BlogPostPage() {
             </p>
 
             <div className="space-y-6">
-              {paragraphs.map((para, i) => {
+              {post.contentHtml !== undefined ? (
+                <div
+                  className="space-y-6 text-[15px] leading-relaxed text-white/55 lg:text-base [&_h2]:font-poppins [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-10 [&_h3]:font-poppins [&_h3]:text-white [&_h3]:font-semibold [&_h3]:text-lg [&_ul]:list-disc [&_ol]:list-decimal [&_li]:ml-6 [&_a]:underline [&_a]:text-pink-300 [&_img]:w-full [&_img]:rounded-2xl [&_figcaption]:text-center [&_figcaption]:text-sm [&_table]:w-full [&_th]:text-left"
+                  dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+                />
+              ) : paragraphs.map((para, i) => {
                 const inlineImage = para.match(/^!\[(.*?)\]\((https?:\/\/[^\s)]+)\)(?:\n([\s\S]*))?$/);
                 if (inlineImage) {
                   return (

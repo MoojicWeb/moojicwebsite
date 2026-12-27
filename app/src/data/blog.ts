@@ -1,4 +1,5 @@
 import { fetchSanityPosts, fetchSanityPost, type SanityBlogPost } from './sanity';
+import { fetchWordPressPosts, fetchWordPressPost, isWordPressBlogConfigured } from './wordpress';
 
 export interface BlogPost {
   title: string;
@@ -8,6 +9,7 @@ export interface BlogPost {
   featured?: boolean;
   slug: string;
   content?: string;
+  contentHtml?: string;
   seoTitle?: string;
   seoDescription?: string;
   canonicalUrl?: string;
@@ -168,6 +170,7 @@ function fromSanity(post: SanityBlogPost): BlogPost {
 }
 
 export async function loadBlogPosts(): Promise<BlogPost[]> {
+  if (isWordPressBlogConfigured()) return fetchWordPressPosts();
   try {
     return (await fetchSanityPosts()).map(fromSanity);
   } catch {
@@ -176,6 +179,7 @@ export async function loadBlogPosts(): Promise<BlogPost[]> {
 }
 
 export async function loadBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+  if (isWordPressBlogConfigured()) return fetchWordPressPost(slug);
   try {
     const cmsPost = await fetchSanityPost(slug);
     return cmsPost && fromSanity(cmsPost);

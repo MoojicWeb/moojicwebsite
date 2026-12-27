@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchPageSeo } from '@/data/sanity';
+import { isWordPressBlogConfigured } from '@/data/wordpress';
 
 declare global {
   interface Window {
@@ -44,6 +45,10 @@ export default function SEO({
   useEffect(() => {
     let active = true;
     setCmsSeo(undefined);
+    if (isWordPressBlogConfigured() && (path === '/blog' || path.startsWith('/blog/'))) {
+      document.documentElement.dataset.sanitySeoReadyPath = path;
+      return;
+    }
     fetchPageSeo(path)
       .then((seo) => { if (active && seo) setCmsSeo(seo); })
       .catch(() => {})

@@ -59,7 +59,27 @@ const bundledBlogRoutes = [
 const sanityProjectId = process.env.VITE_SANITY_PROJECT_ID || 'oudkj47x';
 const sanityDataset = process.env.VITE_SANITY_DATASET || 'production';
 let cmsPosts = [];
-try {
+const wordpressApi = process.env.VITE_WORDPRESS_API_URL?.replace(/\/$/, '');
+if (wordpressApi) {
+  const requestPage = async (page) => {
+    const response = await fetch(
+      `${wordpressApi}/posts?status=publish&per_page=100&page=${page}&_fields=slug,date,modified,status`,
+      { signal: AbortSignal.timeout(15000) },
+    );
+    if (!response.ok) throw new Error(`WordPress posts request failed (${response.status})`);
+    const posts = await response.json();
+    if (!Array.isArray(posts)) throw new Error('Invalid WordPress posts response');
+    return { posts, pages: Number(response.headers.get('X-WP-TotalPages') || '1') };
+  };
+  const first = await requestPage(1);
+  const remaining = await Promise.all(Array.from({ length: Math.max(0, first.pages - 1) },
+    (_, index) => requestPage(index + 2)));
+  cmsPosts = [first, ...remaining].flatMap(result => result.posts)
+    .filter(post => post.status === 'publish' && /^[a-z0-9-]+$/.test(post.slug))
+    .map(post => ({ slug: post.slug, publishedAt: post.date, _updatedAt: post.modified }));
+  routes.push(...cmsPosts.map(post => `/blog/${post.slug}`));
+  console.log(`[prerender] found ${cmsPosts.length} published WordPress posts`);
+} else try {
   const query = encodeURIComponent('*[_type == "blogPost" && defined(slug.current)]{"slug": slug.current, publishedAt, _updatedAt}');
   const endpoint = `https://${sanityProjectId}.api.sanity.io/v2025-01-01/data/query/${sanityDataset}?perspective=published&query=${query}`;
   const response = await fetch(endpoint, { signal: AbortSignal.timeout(15000) });
@@ -158,6 +178,9 @@ for (const route of uniqueRoutes) {
       { timeout: 10000 },
       route
     );
+    if (wordpressApi && route === '/blog') {
+      await page.waitForSelector('[data-blog-ready="true"]');
+    }
     // Small settle for GSAP, intersection observers, etc.
     await new Promise((r) => setTimeout(r, 1500));
 
